@@ -1,0 +1,20 @@
+node_modules/
+build/
+dist/
+coverage/
+.aistudio/
+.aistudio
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# AI Studio sandbox / build files (not needed on GitHub Pages)
+package.json
+bun.lock
+tsconfig.json
+vite.config.ts
+metadata.json
+.env.example
+src/
+public/

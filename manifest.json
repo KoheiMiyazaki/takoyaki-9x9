@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "九九たこ焼きマスター",
+  "short_name": "九九たこ焼き",
+  "description": "鉄板で九九（縦×横）をなぞって焼き、舟皿へ提供して売上目標をめざすたこ焼き屋台パズルゲーム。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ja",
+  "theme_color": "#D63A2F",
+  "background_color": "#FFF2DC",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

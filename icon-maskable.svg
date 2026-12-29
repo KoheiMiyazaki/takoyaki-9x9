@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgM" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#FDE0B1" />
+      <stop offset="100%" stop-color="#D63A2F" />
+    </radialGradient>
+    <radialGradient id="takoM" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFD27D" />
+      <stop offset="55%" stop-color="#D9822B" />
+      <stop offset="100%" stop-color="#8C4314" />
+    </radialGradient>
+    <linearGradient id="sauceM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5C280E" />
+      <stop offset="100%" stop-color="#331405" />
+    </linearGradient>
+    <linearGradient id="boatM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EBC48C" />
+      <stop offset="100%" stop-color="#B87E43" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgM)" />
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+    <path d="M58 310 L108 424 Q256 456 404 424 L454 310 L398 286 L114 286 Z" fill="url(#boatM)" stroke="#6B3E1C" stroke-width="14" stroke-linejoin="round" />
+    <circle cx="256" cy="238" r="134" fill="url(#takoM)" stroke="#6B3310" stroke-width="14" />
+    <path d="M148 206 C158 130 220 104 256 104 C296 104 354 134 364 206 C348 228 326 202 312 222 C296 244 274 206 256 232 C236 258 214 208 196 226 C178 244 162 226 148 206 Z" fill="url(#sauceM)" />
+    <ellipse cx="212" cy="148" rx="34" ry="14" transform="rotate(-18 212 148)" fill="#FFF2DE" opacity="0.45" />
+    <ellipse cx="238" cy="176" rx="9" ry="5" fill="#4D8C3A" />
+    <ellipse cx="286" cy="162" rx="10" ry="5" fill="#5CA344" />
+    <ellipse cx="264" cy="196" rx="8" ry="4" fill="#437D32" />
+    <rect x="148" y="340" width="216" height="72" rx="36" fill="#FFF8EC" stroke="#6B3310" stroke-width="10" />
+    <text x="256" y="392" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="44" fill="#D63A2F">九九</text>
+  </g>
+</svg>
