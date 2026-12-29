@@ -1826,10 +1826,41 @@ input[type='range'] {
 }
 
 .title-sub {
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #6b4125;
+  margin-bottom: 8px;
+}
+
+.title-howto-trigger-wrap {
+  display: flex;
+  justify-content: center;
   margin-bottom: 12px;
+}
+
+.btn-howto-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #d9b88c;
+  background: #fff8eb;
+  color: #6b3b1e;
+  font-size: 0.84rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(107, 59, 30, 0.18);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.btn-howto-entry:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.howto-card {
+  max-width: 460px;
 }
 
 .title-howto {
@@ -1837,6 +1868,18 @@ input[type='range'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 12px;
+}
+
+.howto-note {
+  margin: 0 0 14px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #fff8eb;
+  border: 1.5px solid #e1be90;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #5c3314;
 }
 
 .howto-step {
@@ -2129,6 +2172,129 @@ input[type='range'] {
 .setting-row {
   padding: 12px 0;
   border-bottom: 1px solid #ead5b7;
+}
+
+/* 3段階難易度セレクター */
+.difficulty-row {
+  padding-top: 4px;
+}
+
+.difficulty-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.difficulty-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: #fff5e6;
+  border: 2px solid #d9b58a;
+  color: #5a341b;
+  box-shadow: 0 2px 0 rgba(90, 52, 27, 0.2);
+  transition: transform 100ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.difficulty-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.diff-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.diff-sub {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.difficulty-btn.is-easy.is-active {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  border-color: #15803d;
+  color: #14532d;
+  box-shadow: 0 2px 0 #15803d;
+}
+
+.difficulty-btn.is-normal.is-active {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #a16207;
+  color: #422006;
+  box-shadow: 0 2px 0 #a16207;
+}
+
+.difficulty-btn.is-hard.is-active {
+  background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+  border-color: #b91c1c;
+  color: #7f1d1d;
+  box-shadow: 0 2px 0 #b91c1c;
+}
+
+.difficulty-summary {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #7c4d2d;
+  text-align: center;
+  background: #fff4df;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 折りたたみ「詳細設定」 */
+.advanced-settings {
+  border-bottom: 1px solid #ead5b7;
+}
+
+.advanced-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #6b3f22;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-summary::after {
+  content: '▾';
+  font-size: 1rem;
+  color: #8c6244;
+  transition: transform 180ms ease;
+}
+
+.advanced-settings[open] .advanced-summary::after {
+  transform: rotate(180deg);
+}
+
+.advanced-body {
+  padding: 0 8px 6px;
+  margin-bottom: 10px;
+  background: #fff8eb;
+  border: 1.5px solid #ead5b7;
+  border-radius: 12px;
+}
+
+.advanced-body .setting-row:last-child {
+  border-bottom: none;
 }
 
 .setting-head {
@@ -2774,9 +2940,667 @@ input[type='range'] {
     flex: 0 0 auto;
     padding: 3px 8px 4px;
   }
+}
 
-  .title-howto {
-    display: none;
+/* ============================================================================
+   バッジコレクション＆段位認定システム（見習い〜十段）
+   ============================================================================ */
+.btn-badges-entry {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.22;
+  padding: 9px 14px !important;
+  min-height: 54px;
+  background: linear-gradient(180deg, #fff8dc 0%, #ffe6a3 100%) !important;
+  border-color: #c88a1e !important;
+  color: #5c3306 !important;
+}
+
+.badge-entry-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.badge-entry-meta {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #7c4a08;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badges-card {
+  width: min(96vw, 700px);
+  max-height: min(90dvh, 840px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.badges-card > .modal-title,
+.badges-card > .modal-close-btn {
+  flex: 0 0 auto;
+}
+
+.badge-rank-summary {
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, #fffdf4 0%, #fff2d4 100%);
+  border: 2.5px solid #e0b35e;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.rank-summary-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.rank-emblem {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fef3c7 46%, var(--rank-color, #8d6e63) 100%);
+  border: 3px solid var(--rank-color, #8d6e63);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(74, 42, 16, 0.22);
+}
+
+.rank-emblem-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.rank-summary-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rank-summary-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #8c6239;
+}
+
+.rank-summary-name {
+  font-size: clamp(1.15rem, 4.2vw, 1.48rem);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.rank-summary-count {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #5c3b1e;
+}
+
+.rank-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rank-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(107, 59, 30, 0.14);
+  overflow: hidden;
+  border: 1.5px solid rgba(107, 59, 30, 0.2);
+}
+
+.rank-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.28) 100%);
+}
+
+.rank-progress-fill.kuku-fill {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 60%, #b45309 100%);
+}
+
+.rank-progress-text {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b4423;
+  text-align: right;
+}
+
+.badges-tabs {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.badge-list-view,
+.badge-kuku-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.badge-category-filter {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 8px;
+  min-height: 40px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.badge-cat-btn {
+  flex: 0 0 auto;
+  border: 2px solid #d9b88c;
+  background: #fff8eb;
+  color: #6b3b1e;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.badge-cat-btn.is-active {
+  background: #d63a2f;
+  border-color: #9e2219;
+  color: #ffffff;
+}
+
+.badge-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 2px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.badge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 2px solid #dfd0b8;
+  background: #ffffff;
+  text-align: left;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.badge-card.is-unlocked {
+  background: linear-gradient(180deg, #fffdf7 0%, #fff6e1 100%);
+  border-color: #dfae50;
+  box-shadow: 0 2px 6px rgba(130, 82, 22, 0.12);
+}
+
+.badge-card.is-unlocked.is-tier-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f6 100%);
+  border-color: #94a3b8;
+}
+
+.badge-card.is-unlocked.is-tier-gold {
+  background: linear-gradient(180deg, #fffef5 0%, #fef08a 100%);
+  border-color: #d97706;
+}
+
+.badge-card.is-unlocked.is-tier-rainbow {
+  background: linear-gradient(135deg, #fdf2f8 0%, #fef9c3 48%, #e0f2fe 100%);
+  border-color: #a855f7;
+  box-shadow: 0 3px 10px rgba(168, 85, 247, 0.22);
+}
+
+.badge-card.is-locked {
+  background: #f5f2ec;
+  border-color: #d6d3cb;
+  opacity: 0.9;
+}
+
+.badge-medal-wrap {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+}
+
+.badge-medal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.badge-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.badge-card-name {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #3f2410;
+  line-height: 1.2;
+}
+
+.badge-card.is-locked .badge-card-name {
+  color: #57534e;
+}
+
+.badge-date {
+  font-size: 0.69rem;
+  font-weight: 800;
+  color: #9a5b0c;
+}
+
+.badge-hint {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #6b655c;
+  line-height: 1.3;
+}
+
+.badge-cond {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #8b7e6d;
+}
+
+.badge-mini-prog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.badge-mini-track {
+  flex: 1 1 auto;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(107, 59, 30, 0.14);
+  overflow: hidden;
+}
+
+.badge-mini-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+  border-radius: 999px;
+}
+
+.badge-mini-label {
+  flex: 0 0 auto;
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: #7c4a08;
+}
+
+/* 81マス九九焼成図鑑 */
+.kuku-grid-progress {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kuku-prog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5c3314;
+}
+
+.kuku-prog-note {
+  font-size: 0.68rem;
+  color: #8c6239;
+  font-weight: 700;
+}
+
+.kuku-grid-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 2px;
+}
+
+.kuku-grid-table {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(26px, 38px));
+  gap: 3px;
+  width: fit-content;
+}
+
+.kuku-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.68rem, 2.3vw, 0.84rem);
+  font-weight: 900;
+  border: 1.5px solid transparent;
+  padding: 0;
+}
+
+.kuku-corner,
+.kuku-head {
+  background: #6b3b1e;
+  color: #fff6e0;
+}
+
+.kuku-corner {
+  background: #d63a2f;
+}
+
+.kuku-data {
+  cursor: pointer;
+  background: #ede6da;
+  color: #9e9383;
+  border-color: #d7ccb9;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.kuku-data.is-lv-1 {
+  background: #fde68a;
+  color: #6b3808;
+  border-color: #d9a036;
+}
+
+.kuku-data.is-lv-2 {
+  background: #fbbf24;
+  color: #4a2304;
+  border-color: #b45309;
+}
+
+.kuku-data.is-lv-3 {
+  background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+  color: #fffbeb;
+  border-color: #7c2d12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.kuku-data.is-selected {
+  outline: 2.5px solid #2563eb;
+  transform: scale(1.08);
+  z-index: 2;
+}
+
+.kuku-cell-detail {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff8eb;
+  border: 1.5px solid #e4cfa7;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5c3314;
+  text-align: center;
+  min-height: 2.3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* リザルト画面：新規獲得バッジチップ */
+.clear-new-badges {
+  background: linear-gradient(180deg, #fffdf2 0%, #ffefc2 100%);
+  border: 2px solid #df9f28;
+  border-radius: 14px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+
+.clear-badges-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #78350f;
+  margin-bottom: 6px;
+}
+
+.clear-badges-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.clear-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: #ffffff;
+  border: 1.5px solid #d97706;
+  color: #5c3306;
+}
+
+.clear-badge-chip.is-tier-rainbow {
+  background: linear-gradient(90deg, #fce7f3, #fef9c3, #e0f2fe);
+  border-color: #9333ea;
+  color: #581c87;
+}
+
+/* 上部スライドイン通知（バッジ獲得トースト） */
+.badge-toast {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -140%);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(92vw, 390px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2e1808 0%, #5c2d12 100%);
+  border: 2.5px solid #fbbf24;
+  color: #fffdf5;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.36s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.25s ease;
+}
+
+.badge-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.badge-toast-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fef9c3, #f59e0b);
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  border: 2px solid #ffffff;
+}
+
+.badge-toast-body {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+
+.badge-toast-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #fde047;
+  line-height: 1.2;
+}
+
+.badge-toast-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fef3c7;
+  line-height: 1.25;
+}
+
+/* 祝・昇段ポップアップ */
+.rankup-backdrop {
+  z-index: 920;
+}
+
+.rankup-card {
+  width: min(90vw, 420px);
+  background: radial-gradient(circle at 50% 0%, #fffef0 0%, #ffe8b0 100%);
+  border: 4px solid #d97706;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(255, 255, 255, 0.45);
+  animation: rankupPop 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes rankupPop {
+  0% { transform: scale(0.72); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.rankup-eyebrow {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #b91c1c;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.rankup-badge-icon {
+  width: 84px;
+  height: 84px;
+  margin: 4px auto 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
+  border: 4px solid #b45309;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  box-shadow: 0 8px 20px rgba(180, 83, 9, 0.35);
+}
+
+.rankup-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #4a2304;
+}
+
+.rankup-transition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #eab308;
+}
+
+.rankup-from {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #78716c;
+}
+
+.rankup-arrow {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #d97706;
+}
+
+.rankup-to {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.rankup-sub {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #6b3b1e;
+}
+
+@media (max-width: 480px) {
+  .badge-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kuku-grid-table {
+    grid-template-columns: repeat(10, minmax(23px, 1fr));
+    width: 100%;
+    gap: 2px;
+  }
+
+  .kuku-cell {
+    border-radius: 5px;
+    font-size: 0.66rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .badges-card {
+    max-height: 94dvh;
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .badge-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  }
+
+  .badge-rank-summary {
+    padding: 8px 12px;
+  }
+
+  .rank-emblem {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
   }
 }
 

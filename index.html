@@ -65,7 +65,7 @@
                     d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm1-13h-2v6l5.2 3.1 1-1.7-4.2-2.5Z"
                   />
                 </svg>
-                <strong id="hud-timer">180秒</strong>
+                <strong id="hud-timer">150秒</strong>
               </div>
             </div>
 
@@ -156,20 +156,10 @@
             <div class="title-mascot" id="title-mascot" aria-hidden="true"></div>
             <h1 id="title-heading" class="title-logo">九九たこ焼きマスター</h1>
             <p class="title-sub">鉄板をなぞって九九を焼き、注文どおりに舟皿へ届けよう！</p>
-
-            <div class="title-howto" aria-label="あそびかた">
-              <div class="howto-step">
-                <span class="howto-num">1</span>
-                <span>鉄板をなぞって<br /><strong>縦×横</strong>でタネを流す</span>
-              </div>
-              <div class="howto-step">
-                <span class="howto-num">2</span>
-                <span><strong id="howto-cook-time">2秒</strong>待つとポンッと<br />ひっくり返って完成！</span>
-              </div>
-              <div class="howto-step">
-                <span class="howto-num">3</span>
-                <span>光ったら<strong>舟皿</strong>へ<br />ドラッグしてお届け</span>
-              </div>
+            <div class="title-howto-trigger-wrap">
+              <button type="button" id="btn-title-howto" class="btn-howto-entry">
+                <span aria-hidden="true">❓</span> あそび方
+              </button>
             </div>
 
             <div class="mode-picker" role="group" aria-label="ゲームモード選択">
@@ -189,12 +179,16 @@
               <span class="master-mode-badge">全段ミックス（1〜9の段）</span>
               <p class="master-mode-desc">
                 最初から九九すべての問題が出題されます！<br />
-                180秒ごとにステージアップして、閉店までの総売上を競おう！
+                150秒ごとにステージアップして、閉店までの総売上を競おう！
               </p>
             </div>
 
             <div class="title-actions">
               <button type="button" id="btn-start" class="btn-primary btn-lg">開店する！</button>
+              <button type="button" id="btn-title-badges" class="btn-secondary btn-badges-entry">
+                <span class="badge-entry-label">バッジ・段位</span>
+                <span class="badge-entry-meta"><span id="title-badge-rank">🌱 たこ焼き見習い</span> ・ <strong id="title-badge-count">0/40</strong></span>
+              </button>
               <div class="title-sub-actions">
                 <button type="button" id="btn-title-ranking" class="btn-secondary">ランキング</button>
                 <button type="button" id="btn-title-settings" class="btn-secondary">設定</button>
@@ -203,6 +197,32 @@
             </div>
             <p class="title-best" id="title-best"></p>
           </div>
+        </div>
+      </div>
+
+      <!-- あそび方モーダル -->
+      <div id="howto-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howto-heading">
+        <div class="modal-card howto-card">
+          <h2 id="howto-heading" class="modal-title">あそび方</h2>
+          <div class="title-howto" aria-label="あそびかた">
+            <div class="howto-step">
+              <span class="howto-num">1</span>
+              <span>鉄板をなぞって<br /><strong>縦×横</strong>でタネを流す</span>
+            </div>
+            <div class="howto-step">
+              <span class="howto-num">2</span>
+              <span><strong id="howto-cook-time">2秒</strong>待つとポンッと<br />ひっくり返って完成！</span>
+            </div>
+            <div class="howto-step">
+              <span class="howto-num">3</span>
+              <span>光ったら<strong>舟皿</strong>へ<br />ドラッグしてお届け</span>
+            </div>
+          </div>
+          <p class="howto-note">
+            お客さんの注文どおりに届けると「ぴったり」ボーナス！<br />
+            1回でちょうどに届ける「一発ぴったり」はさらに豪華に人気がアップします。
+          </p>
+          <button type="button" id="btn-howto-close" class="btn-primary modal-close-btn">とじる</button>
         </div>
       </div>
 
@@ -225,73 +245,99 @@
         <div class="modal-card settings-card">
           <h2 id="settings-heading" class="modal-title">設定</h2>
 
-          <div class="setting-row">
+          <div class="setting-row difficulty-row">
             <div class="setting-head">
-              <label for="setting-cook-time">たこ焼きが焼き上がるまでの時間</label>
-              <strong id="setting-cook-val" class="setting-val">2秒</strong>
+              <span>難易度</span>
             </div>
-            <input
-              type="range"
-              id="setting-cook-time"
-              min="1"
-              max="8"
-              step="0.5"
-              value="2"
-              class="setting-slider"
-            />
-            <div class="setting-scale"><span>1秒（はやい）</span><span>標準 2秒</span><span>8秒（ゆっくり）</span></div>
+            <div class="difficulty-picker" id="difficulty-picker" role="group" aria-label="難易度選択">
+              <button type="button" class="difficulty-btn is-easy is-active" data-difficulty="easy" aria-pressed="true">
+                <span class="diff-title">かんたん</span>
+                <span class="diff-sub">のんびり練習</span>
+              </button>
+              <button type="button" class="difficulty-btn is-normal" data-difficulty="normal" aria-pressed="false">
+                <span class="diff-title">ふつう</span>
+                <span class="diff-sub">ほどよい速さ</span>
+              </button>
+              <button type="button" class="difficulty-btn is-hard" data-difficulty="hard" aria-pressed="false">
+                <span class="diff-title">むずかしい</span>
+                <span class="diff-sub">お祭りラッシュ</span>
+              </button>
+            </div>
+            <p class="difficulty-summary" id="difficulty-summary">かんたん：焼き 2秒 ／ 焦げ 15秒 ／ 待ち 40秒 ／ 最大 3人</p>
           </div>
 
-          <div class="setting-row">
-            <div class="setting-head">
-              <label for="setting-burn-time">完成後の焦げ破棄までの時間</label>
-              <strong id="setting-burn-val" class="setting-val">5秒</strong>
-            </div>
-            <input
-              type="range"
-              id="setting-burn-time"
-              min="3"
-              max="15"
-              step="1"
-              value="5"
-              class="setting-slider"
-            />
-            <div class="setting-scale"><span>3秒（むずかしい）</span><span>標準 5秒</span><span>15秒（やさしい）</span></div>
-          </div>
+          <details class="advanced-settings" id="advanced-settings">
+            <summary class="advanced-summary">詳細設定</summary>
+            <div class="advanced-body">
+              <div class="setting-row">
+                <div class="setting-head">
+                  <label for="setting-cook-time">たこ焼きが焼き上がるまでの時間</label>
+                  <strong id="setting-cook-val" class="setting-val">2秒</strong>
+                </div>
+                <input
+                  type="range"
+                  id="setting-cook-time"
+                  min="1"
+                  max="8"
+                  step="0.5"
+                  value="2"
+                  class="setting-slider"
+                />
+                <div class="setting-scale"><span>1秒（はやい）</span><span>かんたん 2秒</span><span>8秒（ゆっくり）</span></div>
+              </div>
 
-          <div class="setting-row">
-            <div class="setting-head">
-              <label for="setting-wait-time">お客さんの待ち時間リミット</label>
-              <strong id="setting-wait-val" class="setting-val">20秒</strong>
-            </div>
-            <input
-              type="range"
-              id="setting-wait-time"
-              min="10"
-              max="40"
-              step="1"
-              value="20"
-              class="setting-slider"
-            />
-            <div class="setting-scale"><span>10秒（いそがしい）</span><span>標準 20秒</span><span>40秒（のんびり）</span></div>
-          </div>
+              <div class="setting-row">
+                <div class="setting-head">
+                  <label for="setting-burn-time">完成後の焦げ破棄までの時間</label>
+                  <strong id="setting-burn-val" class="setting-val">15秒</strong>
+                </div>
+                <input
+                  type="range"
+                  id="setting-burn-time"
+                  min="3"
+                  max="15"
+                  step="1"
+                  value="15"
+                  class="setting-slider"
+                />
+                <div class="setting-scale"><span>3秒（むずかしい）</span><span>ふつう 8秒</span><span>15秒（かんたん）</span></div>
+              </div>
 
-          <div class="setting-row">
-            <div class="setting-head">
-              <label for="setting-max-customers">一度に来るお客さんの最大人数</label>
-              <strong id="setting-max-customers-val" class="setting-val">3人</strong>
+              <div class="setting-row">
+                <div class="setting-head">
+                  <label for="setting-wait-time">お客さんの待ち時間リミット</label>
+                  <strong id="setting-wait-val" class="setting-val">40秒</strong>
+                </div>
+                <input
+                  type="range"
+                  id="setting-wait-time"
+                  min="10"
+                  max="40"
+                  step="1"
+                  value="40"
+                  class="setting-slider"
+                />
+                <div class="setting-scale"><span>10秒（いそがしい）</span><span>ふつう 25秒</span><span>40秒（かんたん）</span></div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-head">
+                  <label for="setting-max-customers">一度に来るお客さんの最大人数</label>
+                  <strong id="setting-max-customers-val" class="setting-val">3人</strong>
+                </div>
+                <input
+                  type="range"
+                  id="setting-max-customers"
+                  min="1"
+                  max="5"
+                  step="1"
+                  value="3"
+                  class="setting-slider"
+                />
+                <div class="setting-scale"><span>1人（ゆっくり）</span><span>かんたん 3人</span><span>5人（まんいん）</span></div>
+              </div>
             </div>
-            <input
-              type="range"
-              id="setting-max-customers"
-              min="1"
-              max="5"
-              step="1"
-              value="3"
-              class="setting-slider"
-            />
-            <div class="setting-scale"><span>1人（ゆっくり）</span><span>標準 3人</span><span>5人（まんいん）</span></div>
-          </div>
+          </details>
 
           <div class="setting-row setting-toggle-row">
             <span>サウンド（効果音・BGM）</span>
@@ -317,12 +363,34 @@
         <div class="modal-card ranking-card">
           <h2 id="ranking-heading" class="modal-title">売上ランキング</h2>
           <div class="ranking-tabs" role="tablist" aria-label="ランキング切り替え">
-            <button type="button" id="tab-rank-stage" class="rank-tab is-active" role="tab" aria-selected="true">ステージ別（180秒）</button>
+            <button type="button" id="tab-rank-stage" class="rank-tab is-active" role="tab" aria-selected="true">ステージ別（150秒）</button>
             <button type="button" id="tab-rank-total" class="rank-tab" role="tab" aria-selected="false">総売上（閉店まで）</button>
           </div>
           <div class="rank-stage-filter" id="rank-stage-filter" aria-label="ステージ選択"></div>
           <div class="rank-list" id="rank-list"></div>
           <button type="button" id="btn-ranking-close" class="btn-primary modal-close-btn">とじる</button>
+        </div>
+      </div>
+
+      <!-- バッジ・段位モーダル -->
+      <div id="badges-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badges-heading">
+        <div class="modal-card badges-card">
+          <h2 id="badges-heading" class="modal-title">バッジ・段位</h2>
+          <div id="badge-rank-summary" class="badge-rank-summary"></div>
+          <div class="ranking-tabs badges-tabs" role="tablist" aria-label="バッジ表示切り替え">
+            <button type="button" id="tab-badge-list" class="rank-tab is-active" role="tab" aria-selected="true">バッジ一覧</button>
+            <button type="button" id="tab-badge-kuku" class="rank-tab" role="tab" aria-selected="false">81マス九九表</button>
+          </div>
+          <div id="badge-list-view" class="badge-list-view">
+            <div id="badge-category-filter" class="badge-category-filter" aria-label="カテゴリ絞り込み"></div>
+            <div id="badge-grid" class="badge-grid"></div>
+          </div>
+          <div id="badge-kuku-view" class="badge-kuku-view is-hidden">
+            <div id="kuku-grid-progress" class="kuku-grid-progress"></div>
+            <div id="kuku-grid-wrap" class="kuku-grid-wrap"></div>
+            <p id="kuku-cell-detail" class="kuku-cell-detail">マスをタップすると、その掛け算を焼いた回数が表示されます。</p>
+          </div>
+          <button type="button" id="btn-badges-close" class="btn-primary modal-close-btn">とじる</button>
         </div>
       </div>
 
@@ -335,6 +403,7 @@
           <div class="result-badge-wrap is-hidden" id="clear-record-badge">
             <span class="new-record-badge">★ NEW RECORD!</span>
           </div>
+          <div id="clear-new-badges" class="clear-new-badges is-hidden"></div>
           <div class="result-stats" id="clear-stats"></div>
           <div class="result-ranking" id="clear-ranking"></div>
           <div class="modal-stack">
@@ -371,6 +440,27 @@
             2. メニューから <strong>「ホーム画面に追加」</strong> をえらぶと、オフラインでもアプリのように遊べます！
           </p>
           <button type="button" id="btn-ios-close" class="btn-primary modal-close-btn">わかりました</button>
+        </div>
+      </div>
+
+      <!-- 祝・昇段ポップアップ -->
+      <div id="rankup-modal" class="modal-backdrop rankup-backdrop" role="dialog" aria-modal="true" aria-labelledby="rankup-heading">
+        <div class="modal-card rankup-card">
+          <div class="rankup-eyebrow">★ 祝・昇段！ ★</div>
+          <div id="rankup-badge-icon" class="rankup-badge-icon" aria-hidden="true">🏅</div>
+          <h2 id="rankup-heading" class="rankup-title">段位が上がりました！</h2>
+          <div id="rankup-transition" class="rankup-transition"></div>
+          <p id="rankup-sub" class="rankup-sub">おめでとう！バッジを集めて次の段位をめざそう！</p>
+          <button type="button" id="btn-rankup-close" class="btn-primary modal-close-btn">やったね！</button>
+        </div>
+      </div>
+
+      <!-- バッジ獲得スライドイントースト -->
+      <div id="badge-toast" class="badge-toast is-hidden" role="status" aria-live="polite">
+        <span id="badge-toast-icon" class="badge-toast-icon" aria-hidden="true">🏅</span>
+        <div class="badge-toast-body">
+          <strong id="badge-toast-title" class="badge-toast-title">バッジ獲得！</strong>
+          <span id="badge-toast-sub" class="badge-toast-sub"></span>
         </div>
       </div>
 

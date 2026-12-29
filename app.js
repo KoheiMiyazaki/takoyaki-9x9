@@ -5,7 +5,7 @@
 const APP_DATA = {
   appId: 'kuku-takoyaki-master',
   storageKeys: {
-    settings: 'kuku_takoyaki_settings_v1',
+    settings: 'kuku_takoyaki_settings_v2',
     records: 'kuku_takoyaki_records_v1',
   },
 
@@ -68,21 +68,53 @@ const APP_DATA = {
     preferredSmallMin: 6,         // 優先する中小注文の下限（2〜5の段目安）
     preferredSmallMax: 25,        // 優先する中小注文の上限（2〜5の段目安）
     fallbackSmallOrders: [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25],
-    stageDuration: 180,     // 1ステージの制限時間（秒）
+    stageDuration: 150,     // 1ステージの制限時間（秒）
     rankingLimit: 5,        // ステージ別・総売上の保存順位件数
+    defaultDifficulty: 'easy',
     defaultMaxCustomers: 3,
     minMaxCustomers: 1,
     maxMaxCustomers: 5,
     defaultCookTime: 2,
     minCookTime: 1,
     maxCookTime: 8,
-    defaultBurnTime: 5,
+    defaultBurnTime: 15,
     minBurnTime: 3,
     maxBurnTime: 15,
-    defaultWaitTime: 20,
+    defaultWaitTime: 40,
     minWaitTime: 10,
     maxWaitTime: 40,
   },
+
+  /* 難易度プリセット（初期設定は「かんたん」） */
+  difficultyPresets: [
+    {
+      id: 'easy',
+      label: 'かんたん',
+      sub: 'のんびり練習',
+      cookTime: 2,
+      burnTime: 15,
+      waitTime: 40,
+      maxCustomers: 3,
+    },
+    {
+      id: 'normal',
+      label: 'ふつう',
+      sub: 'ほどよい速さ',
+      cookTime: 2,
+      burnTime: 8,
+      waitTime: 25,
+      maxCustomers: 4,
+    },
+    {
+      id: 'hard',
+      label: 'むずかしい',
+      sub: 'お祭りラッシュ',
+      cookTime: 1.5,
+      burnTime: 5,
+      waitTime: 18,
+      maxCustomers: 5,
+    },
+  ],
 
   /* コンボ表示・演出テキスト設定 */
   combo: {
@@ -267,6 +299,98 @@ const APP_DATA = {
     invalidOverlap: '重なっています',
     invalidRange: '九九は 1〜9 × 1〜9',
   },
+
+  /* バッジカテゴリ定義 */
+  badgeCategories: [
+    { id: 'all', label: 'すべて' },
+    { id: 'clear', label: 'クリア・人気' },
+    { id: 'service', label: 'ノーミス・接客' },
+    { id: 'combo', label: 'コンボ' },
+    { id: 'kuku', label: '九九・ぴったり' },
+    { id: 'challenge', label: 'やり込み' },
+  ],
+
+  /* 段位認定テーブル（獲得バッジ数で自動昇段） */
+  ranks: [
+    { min: 0, id: 'apprentice', name: 'たこ焼き見習い', short: '見習い', color: '#8d6e63', icon: '🌱' },
+    { min: 2, id: 'dan1', name: '初段', short: '初段', color: '#5c8d89', icon: '🥉' },
+    { min: 5, id: 'dan2', name: '二段', short: '二段', color: '#4f7cac', icon: '🥉' },
+    { min: 8, id: 'dan3', name: '三段', short: '三段', color: '#3b82f6', icon: '🥈' },
+    { min: 12, id: 'dan4', name: '四段', short: '四段', color: '#2d9354', icon: '🥈' },
+    { min: 16, id: 'dan5', name: '五段', short: '五段', color: '#7e4ea8', icon: '🥈' },
+    { min: 20, id: 'dan6', name: '六段', short: '六段', color: '#c2410c', icon: '🥇' },
+    { min: 24, id: 'dan7', name: '七段', short: '七段', color: '#d97706', icon: '🥇' },
+    { min: 28, id: 'dan8', name: '八段', short: '八段', color: '#dc2626', icon: '🏅' },
+    { min: 32, id: 'dan9', name: '九段', short: '九段', color: '#b91c1c', icon: '👑' },
+    { min: 36, id: 'dan10', name: '十段（九九たこ焼き神）', short: '十段', color: '#ca8a04', icon: '🐉' },
+  ],
+
+  /* 同じ注文数で複数の長方形（正規化 min×max）が存在する全9対象数 */
+  multiFactorTargets: {
+    4:  { pairs: ['1x4', '2x2'], label: '1×4 と 2×2' },
+    6:  { pairs: ['1x6', '2x3'], label: '1×6 と 2×3' },
+    8:  { pairs: ['1x8', '2x4'], label: '1×8 と 2×4' },
+    9:  { pairs: ['1x9', '3x3'], label: '1×9 と 3×3' },
+    12: { pairs: ['2x6', '3x4'], label: '2×6 と 3×4' },
+    16: { pairs: ['2x8', '4x4'], label: '2×8 と 4×4' },
+    18: { pairs: ['2x9', '3x6'], label: '2×9 と 3×6' },
+    24: { pairs: ['3x8', '4x6'], label: '3×8 と 4×6' },
+    36: { pairs: ['4x9', '6x6'], label: '4×9 と 6×6' },
+  },
+
+  /* TODO: バッジ画像差し替え用パス（初期段階はインラインSVG＋絵文字で描画） */
+  /* 全40バッジ定義（36個以上で十段・残り4個はやり込み余裕枠） */
+  badges: [
+    /* ① 難易度クリア＆人気連動（8個） */
+    { id: 'first_open', category: 'clear', tier: 'bronze', icon: '🏮', name: 'はじめての開店', desc: 'いずれかのステージを初めてクリアしよう！', condition: 'ステージを1回クリア', timing: 'clear' },
+    { id: 'clear_easy', category: 'clear', tier: 'bronze', icon: '🍀', name: 'かんたん制覇', desc: '設定を「かんたん」にしてステージクリアしよう！', condition: 'かんたんでクリア', timing: 'clear' },
+    { id: 'pop_easy_100', category: 'clear', tier: 'silver', icon: '🎊', name: 'かんたん人気王', desc: '「かんたん」で人気100%以上のままクリアしよう！', condition: 'かんたん・人気100%以上', timing: 'clear' },
+    { id: 'clear_normal', category: 'clear', tier: 'silver', icon: '🎯', name: 'ふつう制覇', desc: '設定を「ふつう」にしてステージクリアしよう！', condition: 'ふつうでクリア', timing: 'clear' },
+    { id: 'pop_normal_120', category: 'clear', tier: 'gold', icon: '🌟', name: 'ふつう人気王', desc: '「ふつう」で人気120%（大盛況）以上でクリア！', condition: 'ふつう・人気120%以上', timing: 'clear' },
+    { id: 'clear_hard', category: 'clear', tier: 'gold', icon: '🔥', name: 'むずかしい制覇', desc: '設定を「むずかしい」にしてステージクリアしよう！', condition: 'むずかしいでクリア', timing: 'clear' },
+    { id: 'master_proof', category: 'clear', tier: 'gold', icon: '🎖️', name: 'マスターの証', desc: 'STAGE 10 または九九マスターモードをクリアしよう！', condition: 'ST10 or マスタークリア', timing: 'clear' },
+    { id: 'legend_line', category: 'clear', tier: 'rainbow', icon: '👑', name: '伝説の大行列', desc: '人気200%以上の伝説状態でステージクリアしよう！', condition: '人気200%以上でクリア', timing: 'clear' },
+
+    /* ② ノーミス・接客テク（7個） */
+    { id: 'no_burn_easy', category: 'service', tier: 'bronze', icon: '✨', name: '焦げゼロ職人・初', desc: '「かんたん」で焦げ廃棄0個のままクリアしよう！', condition: 'かんたん・焦げ0個', timing: 'clear' },
+    { id: 'no_burn_normal', category: 'service', tier: 'silver', icon: '🛡️', name: '焦げゼロ職人・中', desc: '「ふつう」で焦げ廃棄0個のままクリアしよう！', condition: 'ふつう・焦げ0個', timing: 'clear' },
+    { id: 'no_burn_hard', category: 'service', tier: 'gold', icon: '💎', name: '焦げゼロ職人・極', desc: '「むずかしい」で焦げ廃棄0個のままクリアしよう！', condition: 'むずかしい・焦げ0個', timing: 'clear' },
+    { id: 'smile_easy', category: 'service', tier: 'bronze', icon: '😊', name: '笑顔の接客・初', desc: '「かんたん」で時間切れ退店0人でクリアしよう！', condition: 'かんたん・退店0人', timing: 'clear' },
+    { id: 'smile_normal', category: 'service', tier: 'silver', icon: '😄', name: '笑顔の接客・中', desc: '「ふつう」で時間切れ退店0人でクリアしよう！', condition: 'ふつう・退店0人', timing: 'clear' },
+    { id: 'smile_hard', category: 'service', tier: 'gold', icon: '🥰', name: '笑顔の接客・極', desc: '「むずかしい」で時間切れ退店0人でクリアしよう！', condition: 'むずかしい・退店0人', timing: 'clear' },
+    { id: 'no_over', category: 'service', tier: 'silver', icon: '⚖️', name: '無駄なし名人', desc: '超過提供（オーバー提供）を1回もせずにクリアしよう！', condition: '超過提供0回でクリア', timing: 'clear' },
+
+    /* ③ コンボ達成（5個） */
+    { id: 'combo_5', category: 'combo', tier: 'bronze', icon: '🌱', name: 'コンボの芽生え', desc: 'ぴったりを続けて5コンボを達成しよう！', condition: '5コンボ達成', timing: 'realtime', target: 5, statKey: 'maxComboEver' },
+    { id: 'combo_10', category: 'combo', tier: 'silver', icon: '🎵', name: 'ノリノリ屋台', desc: 'リズムよく続けて10コンボを達成しよう！', condition: '10コンボ達成', timing: 'realtime', target: 10, statKey: 'maxComboEver' },
+    { id: 'combo_20', category: 'combo', tier: 'gold', icon: '⚡', name: '止まらない手さばき', desc: '集中して20コンボを達成しよう！', condition: '20コンボ達成', timing: 'realtime', target: 20, statKey: 'maxComboEver' },
+    { id: 'combo_30', category: 'combo', tier: 'gold', icon: '🌪️', name: '神業ヘラさばき', desc: 'お祭り級の30コンボを達成しよう！', condition: '30コンボ達成', timing: 'realtime', target: 30, statKey: 'maxComboEver' },
+    { id: 'combo_50', category: 'combo', tier: 'rainbow', icon: '🎆', name: '九九コンボマスター', desc: '驚異の50コンボを達成しよう！', condition: '50コンボ達成', timing: 'realtime', target: 50, statKey: 'maxComboEver' },
+
+    /* ④ ぴったり＆九九使いこなし（12個） */
+    { id: 'oneshot_10', category: 'kuku', tier: 'silver', icon: '🎯', name: '一発ぴったり名人', desc: '1回のステージで「一発ぴったり」を10回以上達成しよう！', condition: '1ステージ一発10回', timing: 'clear', target: 10, statKey: 'maxOneShotInStage' },
+    { id: 'partial_20', category: 'kuku', tier: 'silver', icon: '🧩', name: '分割の魔術師', desc: '複数回に分けて合わせる「分割ぴったり」を累計20回！', condition: '累計分割ぴったり20回', timing: 'realtime', target: 20, statKey: 'partialExactTotal' },
+    { id: 'multi_4', category: 'kuku', tier: 'bronze', icon: '4️⃣', name: '4の使い手', desc: '4個を 1×4 と 2×2 の両方で一発ぴったり！', condition: '4個：1×4 & 2×2', timing: 'realtime', multiTarget: 4 },
+    { id: 'multi_6', category: 'kuku', tier: 'bronze', icon: '6️⃣', name: '6の使い手', desc: '6個を 1×6 と 2×3 の両方で一発ぴったり！', condition: '6個：1×6 & 2×3', timing: 'realtime', multiTarget: 6 },
+    { id: 'multi_8', category: 'kuku', tier: 'bronze', icon: '8️⃣', name: '8の使い手', desc: '8個を 1×8 と 2×4 の両方で一発ぴったり！', condition: '8個：1×8 & 2×4', timing: 'realtime', multiTarget: 8 },
+    { id: 'multi_9', category: 'kuku', tier: 'bronze', icon: '9️⃣', name: '9の使い手', desc: '9個を 1×9 と 3×3 の両方で一発ぴったり！', condition: '9個：1×9 & 3×3', timing: 'realtime', multiTarget: 9 },
+    { id: 'multi_12', category: 'kuku', tier: 'silver', icon: '🔷', name: '12の使い手', desc: '12個を 2×6 と 3×4 の両方で一発ぴったり！', condition: '12個：2×6 & 3×4', timing: 'realtime', multiTarget: 12 },
+    { id: 'multi_16', category: 'kuku', tier: 'silver', icon: '💠', name: '16の使い手', desc: '16個を 2×8 と 4×4 の両方で一発ぴったり！', condition: '16個：2×8 & 4×4', timing: 'realtime', multiTarget: 16 },
+    { id: 'multi_18', category: 'kuku', tier: 'silver', icon: '🔶', name: '18の使い手', desc: '18個を 2×9 と 3×6 の両方で一発ぴったり！', condition: '18個：2×9 & 3×6', timing: 'realtime', multiTarget: 18 },
+    { id: 'multi_24', category: 'kuku', tier: 'gold', icon: '⭐', name: '24の使い手', desc: '24個を 3×8 と 4×6 の両方で一発ぴったり！', condition: '24個：3×8 & 4×6', timing: 'realtime', multiTarget: 24 },
+    { id: 'multi_36', category: 'kuku', tier: 'gold', icon: '🌟', name: '36の使い手', desc: '36個を 4×9 と 6×6 の両方で一発ぴったり！', condition: '36個：4×9 & 6×6', timing: 'realtime', multiTarget: 36 },
+    { id: 'kuku_81', category: 'kuku', tier: 'rainbow', icon: '🏆', name: '九九プレート81制覇', desc: '1×1 〜 9×9 の全81通りをすべて1回以上焼いて提供しよう！', condition: '全81マス制覇', timing: 'realtime', target: 81, kukuGridGoal: true },
+
+    /* ⑤ やり込み＆チャレンジ枠（8個） */
+    { id: 'kuku_41', category: 'challenge', tier: 'silver', icon: '📖', name: '九九プレート半分制覇', desc: '1×1 〜 9×9 のうち41種類以上を焼いて提供しよう！', condition: '41マス以上達成', timing: 'realtime', target: 41, kukuGridGoal: true },
+    { id: 'oneshot_total_50', category: 'challenge', tier: 'gold', icon: '🏹', name: '一発ぴったり達人', desc: '累計で「一発ぴったり」を50回成功させよう！', condition: '累計一発50回', timing: 'realtime', target: 50, statKey: 'oneShotExactTotal' },
+    { id: 'exact_total_100', category: 'challenge', tier: 'gold', icon: '💯', name: '百発百中の屋台', desc: '累計でぴったり提供を100回達成しよう！', condition: '累計ぴったり100回', timing: 'realtime', target: 100, statKey: 'totalExactEver' },
+    { id: 'big_oneshot', category: 'challenge', tier: 'gold', icon: '🐙', name: '大口ハンター', desc: '36個以上の大口注文を「一発ぴったり」で決めよう！', condition: '36個以上を一発成功', timing: 'realtime' },
+    { id: 'sales_10000', category: 'challenge', tier: 'silver', icon: '💴', name: '売上1万円突破', desc: '1ステージの売上 10,000円以上でクリアしよう！', condition: '1ステージ10,000円+', timing: 'clear' },
+    { id: 'sales_20000', category: 'challenge', tier: 'gold', icon: '💰', name: '伝説の屋台長', desc: '1ステージの売上 20,000円以上でクリアしよう！', condition: '1ステージ20,000円+', timing: 'clear' },
+    { id: 'all_dan_clear', category: 'challenge', tier: 'gold', icon: '🎌', name: '全段制覇', desc: 'ふつうモードの STAGE 1〜9 をすべてクリアしよう！', condition: 'ST1〜ST9全クリア', timing: 'clear' },
+    { id: 'hard_perfect', category: 'challenge', tier: 'rainbow', icon: '🐉', name: '極・お祭りマスター', desc: '「むずかしい」で焦げ0・退店0・超過0の完全クリア！', condition: 'むずかしい完全ノーミス', timing: 'clear' },
+  ],
 };
 
 /* ============================================================================
@@ -275,6 +399,7 @@ const APP_DATA = {
 const StorageManager = {
   loadSettings() {
     const defaults = {
+      difficulty: APP_DATA.rules.defaultDifficulty,
       cookTime: APP_DATA.rules.defaultCookTime,
       burnTime: APP_DATA.rules.defaultBurnTime,
       waitTime: APP_DATA.rules.defaultWaitTime,
@@ -287,22 +412,30 @@ const StorageManager = {
       const raw = localStorage.getItem(APP_DATA.storageKeys.settings);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
+      const cookTime = this.clampStep(
+        parsed.cookTime,
+        APP_DATA.rules.minCookTime,
+        APP_DATA.rules.maxCookTime,
+        0.5,
+        defaults.cookTime
+      );
+      const burnTime = this.clampInt(parsed.burnTime, APP_DATA.rules.minBurnTime, APP_DATA.rules.maxBurnTime, defaults.burnTime);
+      const waitTime = this.clampInt(parsed.waitTime, APP_DATA.rules.minWaitTime, APP_DATA.rules.maxWaitTime, defaults.waitTime);
+      const maxCustomers = this.clampInt(
+        parsed.maxCustomers,
+        APP_DATA.rules.minMaxCustomers,
+        APP_DATA.rules.maxMaxCustomers,
+        defaults.maxCustomers
+      );
+      const matched = (APP_DATA.difficultyPresets || []).find(
+        (p) => p.cookTime === cookTime && p.burnTime === burnTime && p.waitTime === waitTime && p.maxCustomers === maxCustomers
+      );
       return {
-        cookTime: this.clampStep(
-          parsed.cookTime,
-          APP_DATA.rules.minCookTime,
-          APP_DATA.rules.maxCookTime,
-          0.5,
-          defaults.cookTime
-        ),
-        burnTime: this.clampInt(parsed.burnTime, APP_DATA.rules.minBurnTime, APP_DATA.rules.maxBurnTime, defaults.burnTime),
-        waitTime: this.clampInt(parsed.waitTime, APP_DATA.rules.minWaitTime, APP_DATA.rules.maxWaitTime, defaults.waitTime),
-        maxCustomers: this.clampInt(
-          parsed.maxCustomers,
-          APP_DATA.rules.minMaxCustomers,
-          APP_DATA.rules.maxMaxCustomers,
-          defaults.maxCustomers
-        ),
+        difficulty: matched ? matched.id : 'custom',
+        cookTime,
+        burnTime,
+        waitTime,
+        maxCustomers,
         gameMode: parsed.gameMode === 'master' ? 'master' : 'normal',
         muted: Boolean(parsed.muted),
         bgmEnabled: parsed.bgmEnabled !== undefined ? Boolean(parsed.bgmEnabled) : true,
@@ -320,6 +453,79 @@ const StorageManager = {
     }
   },
 
+  createEmptyBadgeStats() {
+    return {
+      totalClears: 0,
+      easyClears: 0,
+      normalClears: 0,
+      hardClears: 0,
+      masterClears: 0,
+      partialExactTotal: 0,
+      oneShotExactTotal: 0,
+      totalExactEver: 0,
+      maxComboEver: 0,
+      maxOneShotInStage: 0,
+      maxPopEver: 0,
+      bigOneShotDone: false,
+      kukuGrid: {},
+      orderFormulas: {},
+    };
+  },
+
+  normalizeBadgeStats(raw) {
+    const base = this.createEmptyBadgeStats();
+    if (!raw || typeof raw !== 'object') return base;
+    const toInt = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
+    const kukuGrid = {};
+    if (raw.kukuGrid && typeof raw.kukuGrid === 'object') {
+      Object.entries(raw.kukuGrid).forEach(([k, v]) => {
+        if (/^[1-9]x[1-9]$/.test(k)) {
+          const c = toInt(v);
+          if (c > 0) kukuGrid[k] = c;
+        }
+      });
+    }
+    const orderFormulas = {};
+    if (raw.orderFormulas && typeof raw.orderFormulas === 'object') {
+      Object.entries(raw.orderFormulas).forEach(([k, arr]) => {
+        if (APP_DATA.multiFactorTargets[k] && Array.isArray(arr)) {
+          const validSet = new Set(APP_DATA.multiFactorTargets[k].pairs);
+          orderFormulas[k] = [...new Set(arr.filter((p) => validSet.has(p)))];
+        }
+      });
+    }
+    return {
+      totalClears: toInt(raw.totalClears),
+      easyClears: toInt(raw.easyClears),
+      normalClears: toInt(raw.normalClears),
+      hardClears: toInt(raw.hardClears),
+      masterClears: toInt(raw.masterClears),
+      partialExactTotal: toInt(raw.partialExactTotal),
+      oneShotExactTotal: toInt(raw.oneShotExactTotal),
+      totalExactEver: toInt(raw.totalExactEver),
+      maxComboEver: toInt(raw.maxComboEver),
+      maxOneShotInStage: toInt(raw.maxOneShotInStage),
+      maxPopEver: toInt(raw.maxPopEver),
+      bigOneShotDone: Boolean(raw.bigOneShotDone),
+      kukuGrid,
+      orderFormulas,
+    };
+  },
+
+  normalizeUnlockedBadges(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const validIds = new Set((APP_DATA.badges || []).map((b) => b.id));
+    Object.entries(raw).forEach(([id, info]) => {
+      if (!validIds.has(id) || !info || typeof info !== 'object') return;
+      out[id] = {
+        unlockedAt: typeof info.unlockedAt === 'string' ? info.unlockedAt : '',
+        unlockedTime: Number.isFinite(Number(info.unlockedTime)) ? Number(info.unlockedTime) : 0,
+      };
+    });
+    return out;
+  },
+
   loadRecords() {
     const defaults = {
       unlockedStage: 1,
@@ -329,6 +535,8 @@ const StorageManager = {
       stageRankings: {},
       masterRankings: [],
       totalRankings: [],
+      unlockedBadges: {},
+      badgeStats: this.createEmptyBadgeStats(),
     };
     try {
       const raw = localStorage.getItem(APP_DATA.storageKeys.records);
@@ -342,6 +550,8 @@ const StorageManager = {
         stageRankings: parsed.stageRankings && typeof parsed.stageRankings === 'object' ? parsed.stageRankings : {},
         masterRankings: Array.isArray(parsed.masterRankings) ? parsed.masterRankings : [],
         totalRankings: Array.isArray(parsed.totalRankings) ? parsed.totalRankings : [],
+        unlockedBadges: this.normalizeUnlockedBadges(parsed.unlockedBadges),
+        badgeStats: this.normalizeBadgeStats(parsed.badgeStats),
       };
     } catch {
       return defaults;
@@ -365,6 +575,8 @@ const StorageManager = {
       stageRankings: {},
       masterRankings: [],
       totalRankings: [],
+      unlockedBadges: {},
+      badgeStats: this.createEmptyBadgeStats(),
     };
     this.saveRecords(empty);
     return empty;
@@ -678,6 +890,28 @@ class AudioEngine {
   playClick() {
     if (!this.canPlay()) return;
     this.tone(660, 0.05, 'sine', 0.06, 0, 760);
+  }
+
+  /* バッジ獲得ジングル（キラッと上昇するベル音） */
+  playBadgeUnlock() {
+    if (!this.canPlay()) return;
+    const notes = [784.0, 987.8, 1174.7, 1568.0];
+    notes.forEach((n, idx) => {
+      this.tone(n, idx === notes.length - 1 ? 0.34 : 0.11, 'triangle', 0.11, idx * 0.065);
+    });
+    this.tone(1568.0, 0.28, 'sine', 0.06, 0.2, 2093.0);
+  }
+
+  /* 段位昇段ファンファーレ（豪華な和風アップテンポ上昇和音） */
+  playRankUp() {
+    if (!this.canPlay()) return;
+    this.tone(145, 0.28, 'sine', 0.22, 0, 62);
+    const fanfare = [523.3, 659.3, 784.0, 1046.5, 1318.5, 1568.0];
+    fanfare.forEach((n, idx) => {
+      this.tone(n, idx === fanfare.length - 1 ? 0.56 : 0.13, 'triangle', 0.13, 0.04 + idx * 0.075);
+    });
+    this.tone(1046.5, 0.5, 'sine', 0.08, 0.42);
+    this.tone(1318.5, 0.5, 'sine', 0.07, 0.42);
   }
 
   tone(freq, dur, type = 'sine', peak = 0.1, delay = 0, endFreq = null) {
@@ -1133,6 +1367,298 @@ const SvgArtFactory = {
 };
 
 /* ============================================================================
+   バッジ＆段位判定エンジン（APP_DATA参照・純粋ロジック）
+   ============================================================================ */
+const BadgeEngine = {
+  formatDate(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}/${m}/${d}`;
+  },
+
+  getBadgeById(id) {
+    return (APP_DATA.badges || []).find((b) => b.id === id) || null;
+  },
+
+  getUnlockedCount(records) {
+    return Object.keys(records?.unlockedBadges || {}).length;
+  },
+
+  getKukuGridCount(records) {
+    return Object.keys(records?.badgeStats?.kukuGrid || {}).length;
+  },
+
+  getRankInfo(unlockedCount) {
+    const ranks = APP_DATA.ranks || [];
+    let currentIdx = 0;
+    for (let i = 0; i < ranks.length; i++) {
+      if (unlockedCount >= ranks[i].min) currentIdx = i;
+    }
+    const current = ranks[currentIdx] || { min: 0, id: 'apprentice', name: 'たこ焼き見習い', short: '見習い', color: '#8d6e63', icon: '🌱' };
+    const next = currentIdx < ranks.length - 1 ? ranks[currentIdx + 1] : null;
+    const totalBadges = (APP_DATA.badges || []).length;
+    if (!next) {
+      return {
+        index: currentIdx,
+        current,
+        next: null,
+        unlockedCount,
+        totalBadges,
+        remaining: 0,
+        progressPct: 100,
+        isMax: true,
+      };
+    }
+    const span = Math.max(1, next.min - current.min);
+    const progressPct = Math.min(100, Math.max(0, Math.round(((unlockedCount - current.min) / span) * 100)));
+    return {
+      index: currentIdx,
+      current,
+      next,
+      unlockedCount,
+      totalBadges,
+      remaining: Math.max(0, next.min - unlockedCount),
+      progressPct,
+      isMax: false,
+    };
+  },
+
+  getClearedDanCount(records) {
+    let count = 0;
+    for (let i = 1; i <= 9; i++) {
+      if ((records?.stageStars?.[i] || 0) >= 1) count++;
+    }
+    return count;
+  },
+
+  getBadgeProgress(badge, records) {
+    const stats = records.badgeStats || StorageManager.createEmptyBadgeStats();
+    if (badge.multiTarget) {
+      const key = String(badge.multiTarget);
+      const targetDef = APP_DATA.multiFactorTargets[key];
+      const done = stats.orderFormulas[key] || [];
+      const total = targetDef ? targetDef.pairs.length : 2;
+      return {
+        current: done.length,
+        target: total,
+        label: `${done.length} / ${total} 式`,
+        pct: Math.min(100, Math.round((done.length / total) * 100)),
+      };
+    }
+    if (badge.kukuGridGoal) {
+      const c = this.getKukuGridCount(records);
+      const t = badge.target || 81;
+      return {
+        current: Math.min(c, t),
+        target: t,
+        label: `${Math.min(c, t)} / ${t} マス`,
+        pct: Math.min(100, Math.round((c / t) * 100)),
+      };
+    }
+    if (badge.id === 'all_dan_clear') {
+      const c = this.getClearedDanCount(records);
+      return {
+        current: c,
+        target: 9,
+        label: `${c} / 9 段`,
+        pct: Math.min(100, Math.round((c / 9) * 100)),
+      };
+    }
+    if (badge.statKey && badge.target) {
+      const c = Number(stats[badge.statKey] || 0);
+      return {
+        current: Math.min(c, badge.target),
+        target: badge.target,
+        label: `${Math.min(c, badge.target)} / ${badge.target}`,
+        pct: Math.min(100, Math.round((c / badge.target) * 100)),
+      };
+    }
+    return null;
+  },
+
+  unlock(records, badgeId) {
+    if (records.unlockedBadges[badgeId]) return null;
+    const badge = this.getBadgeById(badgeId);
+    if (!badge) return null;
+    records.unlockedBadges[badgeId] = {
+      unlockedAt: this.formatDate(),
+      unlockedTime: Date.now(),
+    };
+    return badge;
+  },
+
+  recordDelivery(records, rows, cols, orderedTotal, isOneShotExact, isExact, combo) {
+    const stats = records.badgeStats;
+    const safeR = Math.min(9, Math.max(1, Math.round(rows)));
+    const safeC = Math.min(9, Math.max(1, Math.round(cols)));
+    const gridKey = `${safeR}x${safeC}`;
+    stats.kukuGrid[gridKey] = (stats.kukuGrid[gridKey] || 0) + 1;
+
+    if (isExact) {
+      stats.totalExactEver = (stats.totalExactEver || 0) + 1;
+      if (isOneShotExact) {
+        stats.oneShotExactTotal = (stats.oneShotExactTotal || 0) + 1;
+        if (orderedTotal >= APP_DATA.rules.largeOrderThreshold) {
+          stats.bigOneShotDone = true;
+        }
+        const tKey = String(orderedTotal);
+        if (APP_DATA.multiFactorTargets[tKey]) {
+          const minF = Math.min(safeR, safeC);
+          const maxF = Math.max(safeR, safeC);
+          const pairKey = `${minF}x${maxF}`;
+          if (APP_DATA.multiFactorTargets[tKey].pairs.includes(pairKey)) {
+            if (!Array.isArray(stats.orderFormulas[tKey])) {
+              stats.orderFormulas[tKey] = [];
+            }
+            if (!stats.orderFormulas[tKey].includes(pairKey)) {
+              stats.orderFormulas[tKey].push(pairKey);
+            }
+          }
+        }
+      } else {
+        stats.partialExactTotal = (stats.partialExactTotal || 0) + 1;
+      }
+      if (combo > stats.maxComboEver) {
+        stats.maxComboEver = combo;
+      }
+    }
+
+    return this.evaluateRealtime(records);
+  },
+
+  evaluateRealtime(records) {
+    const stats = records.badgeStats;
+    const unlocked = [];
+    const tryUnlock = (id) => {
+      const b = this.unlock(records, id);
+      if (b) unlocked.push(b);
+    };
+
+    if (stats.maxComboEver >= 5) tryUnlock('combo_5');
+    if (stats.maxComboEver >= 10) tryUnlock('combo_10');
+    if (stats.maxComboEver >= 20) tryUnlock('combo_20');
+    if (stats.maxComboEver >= 30) tryUnlock('combo_30');
+    if (stats.maxComboEver >= 50) tryUnlock('combo_50');
+
+    if (stats.partialExactTotal >= 20) tryUnlock('partial_20');
+    if (stats.oneShotExactTotal >= 50) tryUnlock('oneshot_total_50');
+    if (stats.totalExactEver >= 100) tryUnlock('exact_total_100');
+    if (stats.bigOneShotDone) tryUnlock('big_oneshot');
+
+    Object.entries(APP_DATA.multiFactorTargets).forEach(([numKey, targetDef]) => {
+      const achieved = stats.orderFormulas[numKey] || [];
+      if (targetDef.pairs.every((p) => achieved.includes(p))) {
+        tryUnlock(`multi_${numKey}`);
+      }
+    });
+
+    const kukuCount = this.getKukuGridCount(records);
+    if (kukuCount >= 41) tryUnlock('kuku_41');
+    if (kukuCount >= 81) tryUnlock('kuku_81');
+
+    return unlocked;
+  },
+
+  evaluateStageClear(records, ctx) {
+    const stats = records.badgeStats;
+    const unlocked = [];
+    const tryUnlock = (id) => {
+      const b = this.unlock(records, id);
+      if (b) unlocked.push(b);
+    };
+
+    const diff = ctx.difficulty; // 'easy' | 'normal' | 'hard' | 'custom'
+    stats.totalClears = (stats.totalClears || 0) + 1;
+    if (diff === 'easy') stats.easyClears = (stats.easyClears || 0) + 1;
+    if (diff === 'normal') stats.normalClears = (stats.normalClears || 0) + 1;
+    if (diff === 'hard') stats.hardClears = (stats.hardClears || 0) + 1;
+    if (ctx.isMaster || ctx.stageId === 10) stats.masterClears = (stats.masterClears || 0) + 1;
+    stats.maxOneShotInStage = Math.max(stats.maxOneShotInStage || 0, ctx.oneShotExact || 0);
+    stats.maxPopEver = Math.max(stats.maxPopEver || 0, ctx.popularity || 0);
+    stats.maxComboEver = Math.max(stats.maxComboEver || 0, ctx.maxCombo || 0);
+
+    // ① 難易度クリア＆人気連動
+    tryUnlock('first_open');
+    if (diff === 'easy') {
+      tryUnlock('clear_easy');
+      if (ctx.popularity >= 100) tryUnlock('pop_easy_100');
+    }
+    if (diff === 'normal') {
+      tryUnlock('clear_normal');
+      if (ctx.popularity >= 120) tryUnlock('pop_normal_120');
+    }
+    if (diff === 'hard') {
+      tryUnlock('clear_hard');
+    }
+    if (ctx.isMaster || (!ctx.isMaster && ctx.stageId === 10)) {
+      tryUnlock('master_proof');
+    }
+    if (ctx.popularity >= 200) tryUnlock('legend_line');
+
+    // ② ノーミス・接客テク
+    if (ctx.burnt === 0) {
+      if (diff === 'easy') tryUnlock('no_burn_easy');
+      if (diff === 'normal') tryUnlock('no_burn_normal');
+      if (diff === 'hard') tryUnlock('no_burn_hard');
+    }
+    if (ctx.timeout === 0) {
+      if (diff === 'easy') tryUnlock('smile_easy');
+      if (diff === 'normal') tryUnlock('smile_normal');
+      if (diff === 'hard') tryUnlock('smile_hard');
+    }
+    if (ctx.over === 0) tryUnlock('no_over');
+
+    // ④ 一発ぴったり名人
+    if (ctx.oneShotExact >= 10) tryUnlock('oneshot_10');
+
+    // ⑤ やり込み＆チャレンジ
+    if (ctx.sales >= 10000) tryUnlock('sales_10000');
+    if (ctx.sales >= 20000) tryUnlock('sales_20000');
+    if (this.getClearedDanCount(records) >= 9) tryUnlock('all_dan_clear');
+    if (diff === 'hard' && ctx.burnt === 0 && ctx.timeout === 0 && ctx.over === 0) {
+      tryUnlock('hard_perfect');
+    }
+
+    // 念のためリアルタイム系も再評価
+    const rt = this.evaluateRealtime(records);
+    rt.forEach((b) => unlocked.push(b));
+
+    return unlocked;
+  },
+
+  buildMedalSvg(badge, unlocked = true) {
+    const palettes = {
+      bronze:  { outer: '#b45309', mid: '#f59e0b', inner: '#fef3c7', rim: '#78350f' },
+      silver:  { outer: '#475569', mid: '#cbd5e1', inner: '#f8fafc', rim: '#334155' },
+      gold:    { outer: '#b45309', mid: '#fde047', inner: '#fffbeb', rim: '#92400e' },
+      rainbow: { outer: '#be185d', mid: '#38bdf8', inner: '#fef9c3', rim: '#6b21a8' },
+    };
+    const p = unlocked
+      ? (palettes[badge.tier] || palettes.bronze)
+      : { outer: '#9ca3af', mid: '#d1d5db', inner: '#e5e7eb', rim: '#6b7280' };
+    const gradId = `medal-g-${badge.id}-${unlocked ? 'on' : 'off'}`;
+    const symbol = unlocked ? badge.icon : '？';
+    return `
+      <svg class="badge-medal-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${p.mid}" />
+            <stop offset="55%" stop-color="${p.inner}" />
+            <stop offset="100%" stop-color="${p.outer}" />
+          </linearGradient>
+        </defs>
+        <path d="M22 42 L17 61 L26 56 L32 62 L32 42 Z" fill="${unlocked ? '#d63a2f' : '#9ca3af'}" opacity="${unlocked ? '0.92' : '0.45'}" />
+        <path d="M42 42 L47 61 L38 56 L32 62 L32 42 Z" fill="${unlocked ? '#b91c1c' : '#6b7280'}" opacity="${unlocked ? '0.92' : '0.45'}" />
+        <circle cx="32" cy="27" r="22" fill="url(#${gradId})" stroke="${p.rim}" stroke-width="3" />
+        <circle cx="32" cy="27" r="16.5" fill="none" stroke="${unlocked ? '#ffffff' : '#9ca3af'}" stroke-width="1.8" stroke-dasharray="${unlocked ? 'none' : '3 3'}" opacity="0.85" />
+        <text x="32" y="34" text-anchor="middle" font-size="${unlocked ? '20' : '18'}" font-weight="900" fill="${unlocked ? '#3a2210' : '#6b7280'}">${symbol}</text>
+      </svg>
+    `;
+  },
+};
+
+/* ============================================================================
    九九たこ焼きマスター メインゲームクラス
    ============================================================================ */
 class TakoyakiGame {
@@ -1179,11 +1705,35 @@ class TakoyakiGame {
       gameoverStats: document.getElementById('gameover-stats'),
       gameoverRanking: document.getElementById('gameover-ranking'),
       btnNextStage: document.getElementById('btn-next-stage'),
+      btnTitleBadges: document.getElementById('btn-title-badges'),
+      titleBadgeRank: document.getElementById('title-badge-rank'),
+      titleBadgeCount: document.getElementById('title-badge-count'),
+      clearNewBadges: document.getElementById('clear-new-badges'),
+      badgeRankSummary: document.getElementById('badge-rank-summary'),
+      badgeTabList: document.getElementById('tab-badge-list'),
+      badgeTabKuku: document.getElementById('tab-badge-kuku'),
+      badgeListView: document.getElementById('badge-list-view'),
+      badgeKukuView: document.getElementById('badge-kuku-view'),
+      badgeCategoryFilter: document.getElementById('badge-category-filter'),
+      badgeGrid: document.getElementById('badge-grid'),
+      kukuGridProgress: document.getElementById('kuku-grid-progress'),
+      kukuGridWrap: document.getElementById('kuku-grid-wrap'),
+      kukuCellDetail: document.getElementById('kuku-cell-detail'),
+      badgeToast: document.getElementById('badge-toast'),
+      badgeToastIcon: document.getElementById('badge-toast-icon'),
+      badgeToastTitle: document.getElementById('badge-toast-title'),
+      badgeToastSub: document.getElementById('badge-toast-sub'),
+      rankupModal: document.getElementById('rankup-modal'),
+      rankupBadgeIcon: document.getElementById('rankup-badge-icon'),
+      rankupTransition: document.getElementById('rankup-transition'),
+      rankupSub: document.getElementById('rankup-sub'),
       tabRankStage: document.getElementById('tab-rank-stage'),
       tabRankTotal: document.getElementById('tab-rank-total'),
       rankStageFilter: document.getElementById('rank-stage-filter'),
       rankList: document.getElementById('rank-list'),
       howtoCookTime: document.getElementById('howto-cook-time'),
+      difficultyPicker: document.getElementById('difficulty-picker'),
+      difficultySummary: document.getElementById('difficulty-summary'),
       settingCookTime: document.getElementById('setting-cook-time'),
       settingCookVal: document.getElementById('setting-cook-val'),
       settingBurnTime: document.getElementById('setting-burn-time'),
@@ -1202,9 +1752,11 @@ class TakoyakiGame {
       cutinSub: document.getElementById('cutin-sub'),
       modals: {
         title: document.getElementById('title-modal'),
+        howto: document.getElementById('howto-modal'),
         pause: document.getElementById('pause-modal'),
         settings: document.getElementById('settings-modal'),
         ranking: document.getElementById('ranking-modal'),
+        badges: document.getElementById('badges-modal'),
         clear: document.getElementById('clear-modal'),
         gameover: document.getElementById('gameover-modal'),
         iosInstall: document.getElementById('ios-install-modal'),
@@ -1218,6 +1770,12 @@ class TakoyakiGame {
     this.state = 'TITLE'; // TITLE | INTRO | PLAYING | PAUSED | CLEAR | CLOSING | GAMEOVER
     this.cutinTimers = [];
     this.returnModalFromSettings = 'title';
+    this.badgeTab = 'list'; // 'list' | 'kuku'
+    this.badgeCategory = 'all';
+    this.badgeToastQueue = [];
+    this.badgeToastActive = false;
+    this.badgeToastTimer = null;
+    this.pendingRankUp = null;
     this.gameMode = this.settings.gameMode === 'master' ? 'master' : 'normal';
     this.currentMode = this.gameMode;
     this.selectedStageId = 1;
@@ -1433,6 +1991,69 @@ class TakoyakiGame {
       this.renderRankingModal();
     });
 
+    if (this.dom.btnTitleBadges) {
+      this.dom.btnTitleBadges.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.openBadgesModal('list');
+      });
+    }
+
+    const btnTitleHowto = document.getElementById('btn-title-howto');
+    if (btnTitleHowto) {
+      btnTitleHowto.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playClick();
+        this.closeAllModals();
+        if (this.dom.modals.howto) {
+          this.dom.modals.howto.classList.add('is-open');
+        }
+      });
+    }
+
+    const btnHowtoClose = document.getElementById('btn-howto-close');
+    if (btnHowtoClose) {
+      btnHowtoClose.addEventListener('click', () => {
+        this.audio.playClick();
+        if (this.dom.modals.howto) {
+          this.dom.modals.howto.classList.remove('is-open');
+        }
+        this.dom.modals.title.classList.add('is-open');
+      });
+    }
+
+    const btnBadgesClose = document.getElementById('btn-badges-close');
+    if (btnBadgesClose) {
+      btnBadgesClose.addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeBadgesModal();
+      });
+    }
+
+    if (this.dom.badgeTabList) {
+      this.dom.badgeTabList.addEventListener('click', () => {
+        this.audio.playClick();
+        this.badgeTab = 'list';
+        this.renderBadgesModal();
+      });
+    }
+
+    if (this.dom.badgeTabKuku) {
+      this.dom.badgeTabKuku.addEventListener('click', () => {
+        this.audio.playClick();
+        this.badgeTab = 'kuku';
+        this.renderBadgesModal();
+      });
+    }
+
+    const btnRankupClose = document.getElementById('btn-rankup-close');
+    if (btnRankupClose) {
+      btnRankupClose.addEventListener('click', () => {
+        this.audio.playClick();
+        this.closeRankUpPopup();
+      });
+    }
+
     document.getElementById('btn-title-settings').addEventListener('click', () => {
       this.audio.unlock();
       this.audio.playClick();
@@ -1443,6 +2064,22 @@ class TakoyakiGame {
       this.audio.playClick();
       this.closeSettings();
     });
+
+    if (this.dom.difficultyPicker) {
+      this.dom.difficultyPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-difficulty]');
+        if (!btn) return;
+        this.audio.unlock();
+        this.audio.playClick();
+        this.applyDifficultyPreset(btn.dataset.difficulty);
+      });
+    }
+
+    const onCustomSliderChange = () => {
+      this.settings.difficulty = this.detectDifficultyId();
+      StorageManager.saveSettings(this.settings);
+      this.syncDifficultyUI();
+    };
 
     this.dom.settingCookTime.addEventListener('input', (e) => {
       this.settings.cookTime = StorageManager.clampStep(
@@ -1456,25 +2093,25 @@ class TakoyakiGame {
       if (this.dom.howtoCookTime) {
         this.dom.howtoCookTime.textContent = `${this.settings.cookTime}秒`;
       }
-      StorageManager.saveSettings(this.settings);
+      onCustomSliderChange();
     });
 
     this.dom.settingBurnTime.addEventListener('input', (e) => {
       this.settings.burnTime = Number(e.target.value);
       this.dom.settingBurnVal.textContent = `${this.settings.burnTime}秒`;
-      StorageManager.saveSettings(this.settings);
+      onCustomSliderChange();
     });
 
     this.dom.settingWaitTime.addEventListener('input', (e) => {
       this.settings.waitTime = Number(e.target.value);
       this.dom.settingWaitVal.textContent = `${this.settings.waitTime}秒`;
-      StorageManager.saveSettings(this.settings);
+      onCustomSliderChange();
     });
 
     this.dom.settingMaxCustomers.addEventListener('input', (e) => {
       this.settings.maxCustomers = Number(e.target.value);
       this.dom.settingMaxCustomersVal.textContent = `${this.settings.maxCustomers}人`;
-      StorageManager.saveSettings(this.settings);
+      onCustomSliderChange();
     });
 
     this.dom.settingMuteToggle.addEventListener('click', () => {
@@ -1636,6 +2273,9 @@ class TakoyakiGame {
      ============================================================================ */
   closeAllModals() {
     Object.values(this.dom.modals).forEach((el) => el.classList.remove('is-open'));
+    if (this.dom.rankupModal) {
+      this.dom.rankupModal.classList.remove('is-open');
+    }
   }
 
   setGameMode(mode) {
@@ -1725,6 +2365,249 @@ class TakoyakiGame {
         this.dom.titleBest.textContent = `1ステージ${APP_DATA.rules.stageDuration}秒・全${APP_DATA.stages.length}ステージ`;
       }
     }
+    this.updateTitleBadgeButton();
+  }
+
+  updateTitleBadgeButton() {
+    if (!this.dom.btnTitleBadges) return;
+    const count = BadgeEngine.getUnlockedCount(this.records);
+    const total = (APP_DATA.badges || []).length;
+    const rankInfo = BadgeEngine.getRankInfo(count);
+    if (this.dom.titleBadgeRank) {
+      this.dom.titleBadgeRank.textContent = `${rankInfo.current.icon} ${rankInfo.current.name}`;
+    }
+    if (this.dom.titleBadgeCount) {
+      this.dom.titleBadgeCount.textContent = `${count}/${total}`;
+    }
+  }
+
+  openBadgesModal(tab = 'list') {
+    this.badgeTab = tab;
+    this.renderBadgesModal();
+    this.closeAllModals();
+    this.dom.modals.badges.classList.add('is-open');
+  }
+
+  closeBadgesModal() {
+    this.dom.modals.badges.classList.remove('is-open');
+    this.dom.modals.title.classList.add('is-open');
+  }
+
+  renderBadgesModal() {
+    const unlockedCount = BadgeEngine.getUnlockedCount(this.records);
+    const rankInfo = BadgeEngine.getRankInfo(unlockedCount);
+
+    // 上部段位サマリー＆プログレスバー
+    if (this.dom.badgeRankSummary) {
+      const nextText = rankInfo.isMax
+        ? '最高段位に到達！全制覇をめざそう！'
+        : `次の段位「${rankInfo.next.name}」まで あと <strong>${rankInfo.remaining}個</strong>`;
+      this.dom.badgeRankSummary.innerHTML = `
+        <div class="rank-summary-top">
+          <div class="rank-emblem" style="--rank-color: ${rankInfo.current.color}">
+            <span class="rank-emblem-icon">${rankInfo.current.icon}</span>
+          </div>
+          <div class="rank-summary-info">
+            <span class="rank-summary-label">現在の段位</span>
+            <strong class="rank-summary-name" style="color: ${rankInfo.current.color}">${rankInfo.current.name}</strong>
+            <span class="rank-summary-count">獲得バッジ <strong>${unlockedCount}</strong> / ${rankInfo.totalBadges}</span>
+          </div>
+        </div>
+        <div class="rank-progress-wrap">
+          <div class="rank-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rankInfo.progressPct}">
+            <div class="rank-progress-fill" style="width: ${rankInfo.progressPct}%; background: ${rankInfo.current.color};"></div>
+          </div>
+          <p class="rank-progress-text">${nextText}</p>
+        </div>
+      `;
+    }
+
+    const isList = this.badgeTab === 'list';
+    if (this.dom.badgeTabList) {
+      this.dom.badgeTabList.classList.toggle('is-active', isList);
+      this.dom.badgeTabList.setAttribute('aria-selected', String(isList));
+    }
+    if (this.dom.badgeTabKuku) {
+      this.dom.badgeTabKuku.classList.toggle('is-active', !isList);
+      this.dom.badgeTabKuku.setAttribute('aria-selected', String(!isList));
+    }
+    if (this.dom.badgeListView) {
+      this.dom.badgeListView.classList.toggle('is-hidden', !isList);
+    }
+    if (this.dom.badgeKukuView) {
+      this.dom.badgeKukuView.classList.toggle('is-hidden', isList);
+    }
+
+    if (isList) {
+      this.renderBadgeCategoryFilter();
+      this.renderBadgeGrid();
+    } else {
+      this.renderKukuGridChart();
+    }
+  }
+
+  renderBadgeCategoryFilter() {
+    if (!this.dom.badgeCategoryFilter) return;
+    const cats = APP_DATA.badgeCategories || [];
+    this.dom.badgeCategoryFilter.innerHTML = '';
+    cats.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `badge-cat-btn${cat.id === this.badgeCategory ? ' is-active' : ''}`;
+      const list = cat.id === 'all'
+        ? APP_DATA.badges
+        : APP_DATA.badges.filter((b) => b.category === cat.id);
+      const got = list.filter((b) => Boolean(this.records.unlockedBadges[b.id])).length;
+      btn.textContent = `${cat.label} (${got}/${list.length})`;
+      btn.addEventListener('click', () => {
+        this.audio.playClick();
+        this.badgeCategory = cat.id;
+        this.renderBadgeCategoryFilter();
+        this.renderBadgeGrid();
+      });
+      this.dom.badgeCategoryFilter.appendChild(btn);
+    });
+  }
+
+  renderBadgeGrid() {
+    if (!this.dom.badgeGrid) return;
+    const items = this.badgeCategory === 'all'
+      ? APP_DATA.badges
+      : APP_DATA.badges.filter((b) => b.category === this.badgeCategory);
+
+    this.dom.badgeGrid.innerHTML = items.map((badge) => {
+      const entry = this.records.unlockedBadges[badge.id];
+      const unlocked = Boolean(entry);
+      const prog = !unlocked ? BadgeEngine.getBadgeProgress(badge, this.records) : null;
+      const metaHtml = unlocked
+        ? `<span class="badge-date">獲得日 ${entry.unlockedAt || '---'}</span>`
+        : `<span class="badge-hint">${badge.desc}</span>${prog ? `<div class="badge-mini-prog"><div class="badge-mini-track"><div class="badge-mini-fill" style="width:${prog.pct}%"></div></div><span class="badge-mini-label">${prog.label}</span></div>` : `<span class="badge-cond">${badge.condition}</span>`}`;
+      return `
+        <article class="badge-card ${unlocked ? `is-unlocked is-tier-${badge.tier}` : 'is-locked'}">
+          <div class="badge-medal-wrap">${BadgeEngine.buildMedalSvg(badge, unlocked)}</div>
+          <div class="badge-card-body">
+            <h3 class="badge-card-name">${badge.name}</h3>
+            ${metaHtml}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  renderKukuGridChart() {
+    if (!this.dom.kukuGridWrap) return;
+    const grid = this.records.badgeStats?.kukuGrid || {};
+    const doneCount = Object.keys(grid).length;
+    if (this.dom.kukuGridProgress) {
+      const pct = Math.round((doneCount / 81) * 100);
+      this.dom.kukuGridProgress.innerHTML = `
+        <div class="kuku-prog-head">
+          <span>達成 <strong>${doneCount}</strong> / 81 マス（${pct}%）</span>
+          <span class="kuku-prog-note">マスをタップして回数を確認</span>
+        </div>
+        <div class="rank-progress-track">
+          <div class="rank-progress-fill kuku-fill" style="width:${pct}%"></div>
+        </div>
+      `;
+    }
+
+    const parts = ['<div class="kuku-grid-table" role="grid" aria-label="九九81マス焼成図鑑">'];
+    parts.push('<div class="kuku-cell kuku-corner">×</div>');
+    for (let c = 1; c <= 9; c++) {
+      parts.push(`<div class="kuku-cell kuku-head">${c}</div>`);
+    }
+    for (let r = 1; r <= 9; r++) {
+      parts.push(`<div class="kuku-cell kuku-head">${r}</div>`);
+      for (let c = 1; c <= 9; c++) {
+        const key = `${r}x${c}`;
+        const count = grid[key] || 0;
+        const lv = count >= 10 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
+        const prod = r * c;
+        parts.push(
+          `<button type="button" class="kuku-cell kuku-data is-lv-${lv}" data-r="${r}" data-c="${c}" data-count="${count}" aria-label="${r}かける${c}は${prod} ${count > 0 ? `${count}回提供済み` : '未達成'}">${prod}</button>`
+        );
+      }
+    }
+    parts.push('</div>');
+    this.dom.kukuGridWrap.innerHTML = parts.join('');
+
+    this.dom.kukuGridWrap.querySelectorAll('.kuku-data').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.audio.playClick();
+        const r = Number(btn.dataset.r);
+        const c = Number(btn.dataset.c);
+        const count = Number(btn.dataset.count);
+        this.dom.kukuGridWrap.querySelectorAll('.kuku-data.is-selected').forEach((el) => el.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        if (this.dom.kukuCellDetail) {
+          this.dom.kukuCellDetail.innerHTML = count > 0
+            ? `<strong>${r} × ${c} = ${r * c}</strong>　焼いて提供：<strong>${count}回</strong> ✨`
+            : `<strong>${r} × ${c} = ${r * c}</strong>　まだ焼いていません。鉄板で ${r}×${c} を作ってみよう！`;
+        }
+      });
+    });
+
+    if (this.dom.kukuCellDetail) {
+      this.dom.kukuCellDetail.textContent = doneCount >= 81
+        ? '🎉 全81マス完全制覇！おめでとうございます！'
+        : 'マスをタップすると、その掛け算を焼いた回数が表示されます。';
+    }
+  }
+
+  enqueueBadgeToasts(badges) {
+    if (!Array.isArray(badges) || badges.length === 0) return;
+    badges.forEach((b) => this.badgeToastQueue.push(b));
+    if (!this.badgeToastActive) {
+      this.showNextBadgeToast();
+    }
+  }
+
+  showNextBadgeToast() {
+    if (!this.dom.badgeToast) return;
+    const next = this.badgeToastQueue.shift();
+    if (!next) {
+      this.badgeToastActive = false;
+      this.dom.badgeToast.classList.remove('is-visible');
+      return;
+    }
+    this.badgeToastActive = true;
+    if (this.dom.badgeToastIcon) this.dom.badgeToastIcon.textContent = next.icon;
+    if (this.dom.badgeToastTitle) this.dom.badgeToastTitle.textContent = `バッジ獲得！ ${next.name}`;
+    if (this.dom.badgeToastSub) this.dom.badgeToastSub.textContent = next.condition;
+    this.dom.badgeToast.classList.remove('is-hidden', 'is-visible');
+    void this.dom.badgeToast.offsetWidth;
+    this.dom.badgeToast.classList.add('is-visible');
+    this.audio.playBadgeUnlock();
+
+    clearTimeout(this.badgeToastTimer);
+    this.badgeToastTimer = setTimeout(() => {
+      this.dom.badgeToast.classList.remove('is-visible');
+      this.badgeToastTimer = setTimeout(() => {
+        this.showNextBadgeToast();
+      }, 280);
+    }, 2600);
+  }
+
+  showRankUpPopup(fromRank, toRank) {
+    if (!this.dom.rankupModal) return;
+    if (this.dom.rankupBadgeIcon) this.dom.rankupBadgeIcon.textContent = toRank.icon;
+    if (this.dom.rankupTransition) {
+      this.dom.rankupTransition.innerHTML = `<span class="rankup-from">${fromRank.name}</span><span class="rankup-arrow">→</span><span class="rankup-to" style="color:${toRank.color}">${toRank.name}</span>`;
+    }
+    if (this.dom.rankupSub) {
+      this.dom.rankupSub.textContent = toRank.id === 'dan10'
+        ? 'ついに最高段位に到達！九九たこ焼きの伝説だ！！'
+        : 'おめでとう！バッジを集めて次の段位をめざそう！';
+    }
+    this.dom.rankupModal.classList.add('is-open');
+    this.audio.playRankUp();
+    this.spawnCelebrationConfetti();
+    this.spawnComboConfetti(72);
+  }
+
+  closeRankUpPopup() {
+    if (!this.dom.rankupModal) return;
+    this.dom.rankupModal.classList.remove('is-open');
   }
 
   openRankingModal(tab = 'stage', stageId = null) {
@@ -1945,6 +2828,48 @@ class TakoyakiGame {
     }
   }
 
+  detectDifficultyId() {
+    const matched = (APP_DATA.difficultyPresets || []).find(
+      (p) =>
+        p.cookTime === this.settings.cookTime &&
+        p.burnTime === this.settings.burnTime &&
+        p.waitTime === this.settings.waitTime &&
+        p.maxCustomers === this.settings.maxCustomers
+    );
+    return matched ? matched.id : 'custom';
+  }
+
+  applyDifficultyPreset(presetId) {
+    const preset = (APP_DATA.difficultyPresets || []).find((p) => p.id === presetId);
+    if (!preset) return;
+    this.settings.difficulty = preset.id;
+    this.settings.cookTime = preset.cookTime;
+    this.settings.burnTime = preset.burnTime;
+    this.settings.waitTime = preset.waitTime;
+    this.settings.maxCustomers = preset.maxCustomers;
+    StorageManager.saveSettings(this.settings);
+    this.syncSettingsUI();
+  }
+
+  syncDifficultyUI() {
+    const currentId = this.detectDifficultyId();
+    this.settings.difficulty = currentId;
+    if (this.dom.difficultyPicker) {
+      const buttons = this.dom.difficultyPicker.querySelectorAll('[data-difficulty]');
+      buttons.forEach((btn) => {
+        const active = btn.dataset.difficulty === currentId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+    if (this.dom.difficultySummary) {
+      const matched = (APP_DATA.difficultyPresets || []).find((p) => p.id === currentId);
+      const label = matched ? matched.label : 'カスタム';
+      this.dom.difficultySummary.textContent =
+        `${label}：焼き ${this.settings.cookTime}秒 ／ 焦げ ${this.settings.burnTime}秒 ／ 待ち ${this.settings.waitTime}秒 ／ 最大 ${this.settings.maxCustomers}人`;
+    }
+  }
+
   syncSettingsUI() {
     this.dom.settingCookTime.value = String(this.settings.cookTime);
     this.dom.settingCookVal.textContent = `${this.settings.cookTime}秒`;
@@ -1957,6 +2882,7 @@ class TakoyakiGame {
     this.dom.settingWaitVal.textContent = `${this.settings.waitTime}秒`;
     this.dom.settingMaxCustomers.value = String(this.settings.maxCustomers);
     this.dom.settingMaxCustomersVal.textContent = `${this.settings.maxCustomers}人`;
+    this.syncDifficultyUI();
 
     const soundOn = !this.settings.muted;
     this.dom.settingMuteToggle.textContent = soundOn ? 'オン' : 'ミュート';
@@ -1989,6 +2915,8 @@ class TakoyakiGame {
     this.timeRemaining = APP_DATA.rules.stageDuration;
     this.lastTimerSecond = APP_DATA.rules.stageDuration;
     this.stats = { exact: 0, oneShotExact: 0, over: 0, under: 0, timeout: 0, burnt: 0, combo: 0, maxCombo: 0 };
+    this.stageStartRankInfo = BadgeEngine.getRankInfo(BadgeEngine.getUnlockedCount(this.records));
+    this.stageUnlockedBadges = [];
 
     this.blocks = [];
     this.gridOwner = this.createEmptyGrid();
@@ -2221,7 +3149,28 @@ class TakoyakiGame {
       this.runTotalRecorded = true;
     }
 
+    const prevRankInfo = this.stageStartRankInfo || BadgeEngine.getRankInfo(BadgeEngine.getUnlockedCount(this.records));
+    const newlyUnlocked = BadgeEngine.evaluateStageClear(this.records, {
+      difficulty: this.settings.difficulty,
+      isMaster,
+      stageId: this.currentStage.id,
+      popularity: popRounded,
+      sales: this.sales,
+      burnt: this.stats.burnt,
+      timeout: this.stats.timeout,
+      over: this.stats.over,
+      oneShotExact: this.stats.oneShotExact,
+      maxCombo: this.stats.maxCombo,
+    });
+    const combinedMap = new Map();
+    (this.stageUnlockedBadges || []).forEach((b) => combinedMap.set(b.id, b));
+    newlyUnlocked.forEach((b) => combinedMap.set(b.id, b));
+    const allStageUnlocked = Array.from(combinedMap.values());
+    const nextRankInfo = BadgeEngine.getRankInfo(BadgeEngine.getUnlockedCount(this.records));
+    const rankedUp = nextRankInfo.index > prevRankInfo.index;
+
     StorageManager.saveRecords(this.records);
+    this.updateTitleBadgeButton();
     this.updateHud();
 
     this.dom.clearStars.innerHTML = [1, 2, 3]
@@ -2231,6 +3180,21 @@ class TakoyakiGame {
       ? `${APP_DATA.masterMode.label} ${this.currentStage.name}（全段）${APP_DATA.rules.stageDuration}秒クリア！`
       : `${this.currentStage.name}（${this.currentStage.danLabel}）${APP_DATA.rules.stageDuration}秒クリア！`;
     this.dom.clearRecordBadge.classList.toggle('is-hidden', !stageRes.isNewRecord);
+
+    if (this.dom.clearNewBadges) {
+      if (allStageUnlocked.length > 0) {
+        this.dom.clearNewBadges.classList.remove('is-hidden');
+        this.dom.clearNewBadges.innerHTML = `
+          <div class="clear-badges-title">🏅 新しく獲得したバッジ（${allStageUnlocked.length}個）</div>
+          <div class="clear-badges-chips">
+            ${allStageUnlocked.map((b) => `<span class="clear-badge-chip is-tier-${b.tier}">${b.icon} ${b.name}</span>`).join('')}
+          </div>
+        `;
+      } else {
+        this.dom.clearNewBadges.classList.add('is-hidden');
+        this.dom.clearNewBadges.innerHTML = '';
+      }
+    }
 
     const exactSubs = [];
     if (this.stats.oneShotExact > 0) {
@@ -2280,6 +3244,17 @@ class TakoyakiGame {
     }
     this.closeAllModals();
     this.dom.modals.clear.classList.add('is-open');
+
+    if (newlyUnlocked.length > 0) {
+      this.enqueueBadgeToasts(newlyUnlocked);
+    }
+    if (rankedUp) {
+      setTimeout(() => {
+        if (this.state === 'CLEAR') {
+          this.showRankUpPopup(prevRankInfo.current, nextRankInfo.current);
+        }
+      }, 450);
+    }
   }
 
   triggerGameOver() {
@@ -3195,6 +4170,27 @@ class TakoyakiGame {
 
     this.renderSlotDom(slot);
     this.updateHud();
+
+    // バッジ統計の即時更新＆リアルタイム判定（81マス・コンボ・別の式・累計ぴったり等）
+    const rtUnlocked = BadgeEngine.recordDelivery(
+      this.records,
+      block.rows,
+      block.cols,
+      orderedTotal,
+      isOneShotExact,
+      remainingAfter === 0,
+      this.stats.combo
+    );
+    StorageManager.saveRecords(this.records);
+    if (rtUnlocked.length > 0) {
+      if (!Array.isArray(this.stageUnlockedBadges)) this.stageUnlockedBadges = [];
+      rtUnlocked.forEach((b) => {
+        if (!this.stageUnlockedBadges.some((existing) => existing.id === b.id)) {
+          this.stageUnlockedBadges.push(b);
+        }
+      });
+      this.enqueueBadgeToasts(rtUnlocked);
+    }
 
     // 人気0%でゲームオーバー即時判定（ステージクリアは制限時間経過で判定）
     if (this.popularity <= APP_DATA.rules.popularityMin) {

@@ -1,5 +1,5 @@
 /* 九九たこ焼きマスター Service Worker (ネットワークファースト + オフラインフォールバック) */
-const CACHE_NAME = 'kuku-takoyaki-v2.1.1';
+const CACHE_NAME = 'kuku-takoyaki-v2.3.1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
